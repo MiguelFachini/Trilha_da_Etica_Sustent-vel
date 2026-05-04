@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Trilha da Ética Sustentável</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    text-align: center;
+}
+.card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 12px;
+    max-width: 750px;
+    margin: auto;
+}
+button {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    background: #334155;
+    color: white;
+    cursor: pointer;
+}
+button:hover {
+    background: #475569;
+}
+.feedback {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.progress-container {
+    width: 100%;
+    background: #334155;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+.progress-bar {
+    height: 12px;
+    background: #22c55e;
+    width: 0%;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+#start-screen {
+    margin-top: 100px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- TELA INICIAL -->
+<div class="card" id="start-screen">
+    <h1>📜 Trilha da Ética Sustentável</h1>
+    <p>Teste suas decisões e descubra seu nível de ética e sustentabilidade!</p>
+    <button onclick="iniciarJogo()">▶️ Iniciar Teste</button>
+</div>
+
+<!-- JOGO -->
+<div class="card" id="game" style="display: none;"></div>
+
+<script>
+
+const perguntas = [
+
+{
+texto:"Você acha que crimes financeiros menores deveriam ser punidos?",
+respostas:[
+{texto:"Não punir, são valores insignificantes", score:1, feedback:"Ignorar crimes compromete a justiça social."},
+{texto:"Depende da posição social do indivíduo", score:2, feedback:"A justiça deve ser igual para todos."},
+{texto:"Punir, mas com exceções aos menos favorecidos", score:3, feedback:"Há consciência, mas ainda com falhas."},
+{texto:"Punir todos igualmente, independente do valor", score:4, feedback:"Correto! Justiça igual fortalece a sociedade."}
+]
+},
+
+{
+texto:"Você encobriria crimes cometidos por familiares?",
+respostas:[
+{texto:"Sim, minha família não comete erros", score:1, feedback:"Favorecimento prejudica valores éticos."},
+{texto:"Sim, mas exigiria punição menor a eles", score:2, feedback:"Ainda existe parcialidade."},
+{texto:"Não iria expor, mas também não apoiaria", score:3, feedback:"Postura intermediária."},
+{texto:"Denunciaria devidamente", score:4, feedback:"Ética acima de relações pessoais."}
+]
+},
+
+{
+texto:"Usaria celulares em ambientes inadequados ou não permitidos?",
+respostas:[
+{texto:"Uso quando acho necessário", score:1, feedback:"Falta de respeito às regras."},
+{texto:"Uso apenas às vezes", score:2, feedback:"Precisa melhorar disciplina."},
+{texto:"Uso só em casos de emergência", score:3, feedback:"Boa consciência."},
+{texto:"Não usaria, respeito as regras sempre", score:4, feedback:"Excelente comportamento."}
+]
+},
+
+{
+texto:"Como você segue as políticas internas da sua empresa?",
+respostas:[
+{texto:"Não as sigo", score:1, feedback:"Desorganiza o ambiente."},
+{texto:"Sigo apenas quando necessário", score:2, feedback:"Falta consistência."},
+{texto:"Sigo, mas com análise crítica", score:3, feedback:"Boa postura."},
+{texto:"Sempre sigo corretamente, independente da situação", score:4, feedback:"Responsabilidade profissional."}
+]
+},
+
+{
+texto:"Seu chefe pede para adicionar informações erradas em um relatório, o que você faria?",
+respostas:[
+{texto:"Ajustaria conforme a vontade do chefe", score:1, feedback:"Compromete a verdade."},
+{texto:"Ajustaria apenas para melhorar os dados", score:2, feedback:"Ainda é antiético."},
+{texto:"Não ajustaria e o avisaria do erro", score:3, feedback:"Boa postura ética."},
+{texto:"Não ajustaria e o denunciaria", score:4, feedback:"Integridade total."}
+]
+},
+
+{
+texto:"Alguém na equipe que você lidera comete um erro, como você agiria?",
+respostas:[
+{texto:"Colocaria a culpa nessa pessoa", score:1, feedback:"Falta de responsabilidade."},
+{texto:"Assumiria o erro dela parcialmente", score:2, feedback:"Ainda precisa melhorar."},
+{texto:"Assumiria o erro", score:3, feedback:"Boa postura."},
+{texto:"Assumiria totalmente o erro dessa pessoa como meu", score:4, feedback:"Excelente liderança."}
+]
+},
+
+{
+texto:"Seguiria regras que não estão sendo fiscalizadas?",
+respostas:[
+{texto:"Não, faria do meu jeito", score:1, feedback:"Falta de ética."},
+{texto:"Seguiria parcialmente", score:2, feedback:"Inconsistência."},
+{texto:"Seguiria mesmo discordando delas", score:3, feedback:"Responsabilidade."},
+{texto:"Sempre seguiria elas, independente da situação", score:4, feedback:"Conduta exemplar."}
+]
+},
+
+{
+texto:"Flexibilizaria regras para facilitar seu trabalho?",
+respostas:[
+{texto:"Sempre que for possível", score:1, feedback:"Pode comprometer padrões."},
+{texto:"Só quando me beneficia", score:2, feedback:"Foco individual."},
+{texto:"Apenas quando necessário", score:3, feedback:"Equilíbrio."},
+{texto:"Nunca flexibilizo, faço do jeito desejado", score:4, feedback:"Compromisso com normas."}
+]
+},
+
+{
+texto:"Criaria exceções ou ignoraria ordens de seus superiores?",
+respostas:[
+{texto:"Sim, meu serviço deve ser facilitado", score:1, feedback:"Mau exemplo."},
+{texto:"Só para benefício próprio", score:2, feedback:"Falta ética."},
+{texto:"Somente para ajudar minha equipe", score:3, feedback:"Intenção boa, mas arriscada."},
+{texto:"Nunca, não iria contra a ética da empresa", score:4, feedback:"Liderança responsável."}
+]
+},
+
+{
+texto:"Adotaria práticas suspeitas ou proibidas no mercado?",
+respostas:[
+{texto:"Sim, beneficiaria meu serviço", score:1, feedback:"Compromete ética."},
+{texto:"Apenas se me beneficiar", score:2, feedback:"Visão limitada."},
+{texto:"Não, mas não denunciaria", score:3, feedback:"Boa postura mas deveria denunciar."},
+{texto:"Nunca, seguiria todas as normas", score:4, feedback:"Alta integridade."}
+]
+},
+
+{
+texto:"Quebraria regras internas para beneficiar sua equipe?",
+respostas:[
+{texto:"Sim, preciso beneficiar minha equipe", score:1, feedback:"Risco organizacional."},
+{texto:"Só em casos de urgência", score:2, feedback:"Ainda arriscado."},
+{texto:"Não, buscaria alternativas", score:3, feedback:"Boa prática."},
+{texto:"Nunca, faria o serviço como desejado pela empresa", score:4, feedback:"Profissionalismo."}
+]
+},
+
+{
+texto:"Usaria dados de clientes indevidamente para obter vantagens?",
+respostas:[
+{texto:"Sim, os fins justificam os meios", score:1, feedback:"Grave violação ética."},
+{texto:"Apenas quando necessário", score:2, feedback:"Ainda antiético."},
+{texto:"Não, mas não denunciaria", score:3, feedback:"Falta atitude ativa."},
+{texto:"Não, e denunciaria quem fizesse", score:4, feedback:"Conduta correta."}
+]
+},
+
+{
+texto:"Você verifica a origem dos produtos e serviços adquiridos?",
+respostas:[
+{texto:"Não, tenho confiança completa nos fornecedores", score:1, feedback:"Falta de desconfiança."},
+{texto:"Não, mas apenas com os fornecedores de maior data", score:2, feedback:"Pode se esforçar mais."},
+{texto:"Sim, mas apenas parcialmente", score:3, feedback:"Bom caminho."},
+{texto:"Sim, é necessário ter certeza", score:4, feedback:"Ótima conduta."}
+]
+},
+
+{
+texto:"Você valoriza a transparência na relação com fornecedores?",
+respostas:[
+{texto:"Não, é uma relação extremamente frágil", score:1, feedback:"Falta de profissionalidade."},
+{texto:"Apenas quando beneficia ambos os lados", score:2, feedback:"Necessita melhorar."},
+{texto:"Sim, mas omito meus dados mais importantes", score:3, feedback:"Boa postura."},
+{texto:"Sim, confiança mútua é essencial", score:4, feedback:"Conduta ideal."}
+]
+},
+
+{
+texto:"Já presenciou um conhecido cometendo atos de corrupção?",
+respostas:[
+{texto:"Não, e não faria nada sobre", score:1, feedback:"Conduta antiética."},
+{texto:"Sim, mas não denunciei", score:2, feedback:"Busque melhorar."},
+{texto:"Não, mas denunciaria se visse", score:3, feedback:"Boas intenções."},
+{texto:"Sim, e denunciei para as devidas autoridades", score:4, feedback:"Excelente conduta."}
+]
+},
+
+{
+texto:"Acredita que pequenas atitudes antiéticas podem evoluir para práticas corruptas?",
+respostas:[
+{texto:"Não, a correlação não existe", score:1, feedback:"Falha na observação."},
+{texto:"Apenas em raras exceções", score:2, feedback:"Repense sua lógica."},
+{texto:"Sim, mas não em todos os casos", score:3, feedback:"Bom caminho."},
+{texto:"Sim, devemos sempre matar o mal pela raíz", score:4, feedback:"Essencial."}
+]
+},
+  
+{
+texto:"Já distorceu ou escondeu informações para receber benefícios?",
+respostas:[
+{texto:"Sim, faço sempre que possível", score:1, feedback:"Comportamento irresponsável."},
+{texto:"Sim, mas apenas em raras ocasiões", score:2, feedback:"Pratique mais."},
+{texto:"Não, mas sempre pratico cautela", score:3, feedback:"Responsabilidade desejada."},
+{texto:"Não, sempre sou o mais transparente possível", score:4, feedback:"Ótima prática."}
+]
+},
+
+{
+texto:"Evita dar más notícias para não gerar situações indesejadas?",
+respostas:[
+{texto:"Sim, sempre que possível", score:1, feedback:"Prática indesejável."},
+{texto:"Não, mesmo que seja uma verdade dolorosa", score:2, feedback:"Pense com mais compaixão."},
+{texto:"Considero a situação em que estou presente", score:3, feedback:"Ótimo pensamento crítico."},
+{texto:"Não, mas sempre agindo com cautela para não machucar o próximo", score:4, feedback:"Excelente postura."}
+]
+},
+
+{
+texto:"Você jogaria fora um prato de comida que ninguém comeu?",
+respostas:[
+{texto:"Sim, ele estragaria se não fosse consumido", score:1, feedback:"Ética indesejada."},
+{texto:"Depende dos ingredientes utilizados", score:2, feedback:"Pense mais no próximo."},
+{texto:"Não, o guardaria em minha casa para comê-lo outra vez", score:3, feedback:"Boa conduta mas melhorável."},
+{texto:"Não, e iria o distribuir para os mais necessitados", score:4, feedback:"Excelente postura."}
+]
+},
+
+{
+texto:"Faz o descarte e separação correto de todos os tipos de resíduos?",
+respostas:[
+{texto:"Não, todos os resíduos precisam ficar juntos quando descartados", score:1, feedback:"Conduta nociva ao ambiente."},
+{texto:"Não, mas faço a separação dos resíduos corretamente", score:2, feedback:"Busque desenvolver mais."},
+{texto:"O descarte e separação são feitos corretamente para os inorgânicos apenas", score:3, feedback:"Bom caminho."},
+{texto:"Sim, faço o descarte correto para todos os tipos de resíduos", score:4, feedback:"Conduta ideal."}
+]
+},
+
+{
+texto:"Como você agiria ao cometer uma infração sem perceber?",
+respostas:[
+{texto:"Fingiria que não cometi nenhum erro", score:1, feedback:"Atitude imoral."},
+{texto:"Evitaria repetir mas não assumiria o erro para ninguém", score:2, feedback:"Importante reconsiderar."},
+{texto:"Assumiria meu erro", score:3, feedback:"Boa postura."},
+{texto:"Assumiria o erro e evitaria o cometer novamente", score:4, feedback:"Excelente conduta."}
+]
+},
+
+{
+texto:"Considera o impacto que suas ações tem na vida alheia?",
+respostas:[
+{texto:"Não, cada um cuida de si mesmo", score:1, feedback:"Comportamento imaturo."},
+{texto:"Apenas quando isso me beneficiaria", score:2, feedback:"Necessita melhorar."},
+{texto:"Sim, mas priorizo ações que me também me beneficiariam", score:3, feedback:"Bom caminho."},
+{texto:"Sim, é essencial prejudicar a menor quantidade de pessoas possível", score:4, feedback:"Excelente responsabilidade."}
+]
+},
+
+{
+texto:"Qual você considera o princípio ético de maior importância?",
+respostas:[
+{texto:"Minhas crenças pessoais", score:1, feedback:"Falta de responsabilidade."},
+{texto:"Medidas passadas para mim oralmente", score:2, feedback:"Poderia ser melhor."},
+{texto:"Princípios éticos gerais", score:3, feedback:"Boa postura."},
+{texto:"Medidas administrativas e regras locais", score:4, feedback:"Excelente conduta."}
+]
+},
+
+{
+texto:"Como você considera a não ação diante uma atitude antiética?",
+respostas:[
+{texto:"Uma prática normal que deve ser praticada", score:1, feedback:"Prática indesejada."},
+{texto:"Pode ser correta ou incorreta dependendo da situação", score:2, feedback:"Busque melhorar."},
+{texto:"Algo errado, mas que não condenaria", score:3, feedback:"Bom caminho."},
+{texto:"Uma prática errada, a qual deve ser condenada em todas as situações", score:4, feedback:"Ótima postura."}
+]
+},
+
+{
+texto:"Compreenderia informações apresentadas de maneiras extensas e longas?",
+respostas:[
+{texto:"Entenderia perfeitamente sem dificuldades", score:1, feedback:"Pense mais no próximo."},
+{texto:"Entenderia parcialmente", score:2, feedback:"Importante apontar dificuldades."},
+{texto:"Não, mas não é possível alterar a estrutura", score:3, feedback:"Bom caminho mas melhorável."},
+{texto:"Não, e recomendaria melhorar a estrutura das informações", score:4, feedback:"Excelente conduta."}
+]
+},
+
+{
+texto:"O que você acha de pessoas que usam vários termos complexos e técnicos?",
+respostas:[
+{texto:"Fácil de entender sem muitas dificuldades", score:1, feedback:"Pense nos outros."},
+{texto:"Me sinto indiferente", score:2, feedback:"Necessita melhorar."},
+{texto:"Difícil de compreender apenas para mim", score:3, feedback:"Bom caminho."},
+{texto:"Difícil de entender para mim e para os outros", score:4, feedback:"Ótima conduta."}
+]
+},
+
+{
+texto:"Comunica com clareza todas as informações necessárias aos clientes?",
+respostas:[
+{texto:"Não, o cliente deve entender por si só", score:1, feedback:"Comportamento irresponsável."},
+{texto:"Apenas quando ele expressa dúvida", score:2, feedback:"Falta iniciativa."},
+{texto:"Sim, mas priorizo as informações mais essenciais", score:3, feedback:"Boa conduta."},
+{texto:"Sim, é essencial que o cliente esteja ciente de todas as informações", score:4, feedback:"Excelente postura."}
+]
+},
+
+{
+texto:"Como você age quando um cliente expressa dúvida?",
+respostas:[
+{texto:"Não respondo e desvio as perguntas", score:1, feedback:"Falta de profissionalidade."},
+{texto:"Evito responder perguntas que me tragam prejuízos", score:2, feedback:"Necessita melhorar."},
+{texto:"Respondo apenas o mais essencial", score:3, feedback:"Bom caminho."},
+{texto:"Respondo todas as dúvidas até que ele entenda tudo", score:4, feedback:"Ótima conduta."}
+]
+},
+
+{
+texto:"Aceitaria presentes ou mimos de fornecedores em troca de vantagens comerciais?",
+respostas:[
+{texto:"Sim, prêmios de graça são sempre aceitos", score:1, feedback:"Comportamento imoral."},
+{texto:"Apenas quando isso beneficiaria minha equipe inteira", score:2, feedback:"Falta senso crítico."},
+{texto:"Não, mas escolheria não denunciar", score:3, feedback:"Bom caminho mas melhorável."},
+{texto:"Não, e denuncio o comportamento para as devidas autoridades", score:4, feedback:"Postura ideal."}
+]
+},
+
+{
+texto:"Cobriria para um colega que cometeu atos errados?",
+respostas:[
+{texto:"Sim, pois ele precisa de mim", score:1, feedback:"Postura Indesejável."},
+{texto:"Apenas se ele me beneficiasse de volta", score:2, feedback:"Falta de responsabilidade."},
+{texto:"Não, mas evitaria o denunciar para não trazer prejuízos para ele", score:3, feedback:"Melhorável mas bom caminho."},
+{texto:"Não, e o denunciaria para as devidas autoridades", score:4, feedback:"Excelente conduta."}
+]
+},
+  
+];
+
+let atual = 0;
+let total = 0;
+
+function embaralhar(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
+function montarEstruturaJogo() {
+    document.getElementById("game").innerHTML = `
+        <p id="progress-text"></p>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <h2 id="question"></h2>
+        <div id="answers"></div>
+        <p class="feedback" id="feedback"></p>
+    `;
+}
+
+function iniciarJogo() {
+    atual = 0;
+    total = 0;
+
+    embaralhar(perguntas);
+
+    document.getElementById("start-screen").style.display = "none";
+    document.getElementById("game").style.display = "block";
+
+    montarEstruturaJogo();
+    carregarPergunta();
+}
+
+function atualizarProgresso() {
+    let progresso = (atual / perguntas.length) * 100;
+    document.getElementById("progress-bar").style.width = progresso + "%";
+    document.getElementById("progress-text").innerText =
+        `Pergunta ${atual + 1} de ${perguntas.length}`;
+}
+
+function carregarPergunta() {
+    atualizarProgresso();
+
+    const q = perguntas[atual];
+    document.getElementById("question").innerText = q.texto;
+
+    const div = document.getElementById("answers");
+    div.innerHTML = "";
+    document.getElementById("feedback").innerText = "";
+
+    q.respostas.forEach(r => {
+        const btn = document.createElement("button");
+        btn.innerText = r.texto;
+        btn.onclick = () => responder(r);
+        div.appendChild(btn);
+    });
+}
+
+function responder(r) {
+    total += r.score;
+    document.getElementById("feedback").innerText = r.feedback;
+
+    setTimeout(() => {
+        atual++;
+        if (atual < perguntas.length) {
+            carregarPergunta();
+        } else {
+            resultadoFinal();
+        }
+    }, 1200);
+}
+
+function resultadoFinal() {
+    let max = perguntas.length * 4;
+    let percentual = (total / max) * 100;
+
+    let perfil = "";
+    let melhoria = "";
+
+    if (percentual < 40) {
+        perfil = "⚠️ Nível muito baixo de sustentabilidade";
+        melhoria = "Péssimo senso ético, repense suas ações, pratique maior ética e sustentabilidade em seu dia a dia e busque maior crescimento socioemocional.";
+    } else if (percentual < 60) {
+        perfil = "👎 Nível baixo de sustentabilidade";
+        melhoria = "Senso ético ruim a mediano, busque tomar decisões mais inteligentes, responsáveis e éticas, além de desenvolver seu potencial de se tornar uma pessoa mais sustentável.";
+    } else if (percentual < 80) {
+        perfil = "👍 Nível Bom de sustentabilidade";
+        melhoria = "Bom senso ético, busque melhorar em seus pontos fracos e desenvolver melhor seus pontos fortes, mas está em um ótimo caminho!";
+    } else {
+        perfil = "🏆 Nível Excelente de sustentabilidade";
+        melhoria = "Excelente senso ético, continue nesse ritmo e busque sempre aprimorar seus ideais e se desenvolver de maneira susntentável!";
+    }
+
+    document.getElementById("game").innerHTML = `
+        <h2>Resultado Final</h2>
+        <p>Pontuação: ${total} / ${max}</p>
+        <p>${percentual.toFixed(1)}%</p>
+        <h3>${perfil}</h3>
+        <p>${melhoria}</p>
+        <button onclick="voltarInicio()">🔄 Refazer teste</button>
+    `;
+}
+
+function voltarInicio() {
+    document.getElementById("game").style.display = "none";
+    document.getElementById("start-screen").style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
